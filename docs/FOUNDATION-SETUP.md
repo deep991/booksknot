@@ -1,55 +1,26 @@
 # Booksknot foundation setup
 
-This repository currently contains the product specification and implementation plan. The application scaffold is generated locally so Composer can resolve dependencies and create a matching lockfile for your PHP/Composer environment.
+The Laravel application skeleton is now committed on `codex/foundation-implementation`. This document replaces the earlier bootstrap-script instructions.
 
 ## Requirements
 
-- PHP 8.3 or newer, with Laravel-required extensions.
+- PHP 8.3+ with the required Laravel extensions, including PDO PostgreSQL.
 - Composer 2.
 - Node.js LTS and npm.
-- Git.
-- PostgreSQL 16+ recommended for local development.
+- PostgreSQL 16+ recommended.
 
-Laravel 13 is the selected baseline. Confirm the PHP version with `php -v` and Composer with `composer --version`.
-
-## Bootstrap
+## First-time setup
 
 From the repository root:
 
 ```bash
-bash scripts/bootstrap-laravel.sh
+cp .env.example .env
+composer install
+php artisan key:generate
+npm install
 ```
 
-The script:
-1. Creates a fresh Laravel 13 application in a temporary directory.
-2. Copies the framework skeleton into this repository without replacing the existing Booksknot README or docs.
-3. Installs Livewire.
-4. Installs frontend dependencies.
-5. Generates the local application key.
-
-Review the generated `.env` and configure PostgreSQL before migrating.
-
-## Configure PostgreSQL
-
-Create a local database and update these values in `.env`:
-
-```dotenv
-APP_NAME=Booksknot
-APP_ENV=local
-APP_DEBUG=true
-APP_URL=http://localhost:8000
-
-DB_CONNECTION=pgsql
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=booksknot
-DB_USERNAME=postgres
-DB_PASSWORD=your-local-password
-```
-
-Never commit `.env` or real credentials.
-
-Then run:
+Create a PostgreSQL database named `booksknot` and configure `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in `.env`.
 
 ```bash
 php artisan migrate
@@ -57,25 +28,19 @@ npm run build
 php artisan serve
 ```
 
-In a second terminal, use `npm run dev` while working on frontend assets.
+Visit http://localhost:8000. For frontend hot reload, run `npm run dev` in another terminal. Run the feature suite with `php artisan test`.
 
-## First milestone acceptance checklist
+## Foundation included
 
-- [ ] Fresh clone can be bootstrapped using the script.
-- [ ] `composer install` completes and `composer.lock` is committed.
-- [ ] `npm install` and `npm run build` complete.
-- [ ] PostgreSQL connection succeeds.
-- [ ] `php artisan migrate:fresh` completes on a disposable local database.
-- [ ] `php artisan test` passes.
-- [ ] The Laravel welcome page loads locally.
-- [ ] `.env` remains untracked.
+- Laravel 13 application entry points and Composer project configuration.
+- PostgreSQL-first database configuration.
+- UUID-backed user model and initial users/password-reset/session tables.
+- Database-backed cache and queue migrations.
+- Vite and Tailwind CSS 4.
+- Responsive Booksknot landing page and a homepage feature test.
 
-## Next implementation tasks
+## Environment safety
 
-After the scaffold is created and verified:
-1. Add the Booksknot public/student/admin layouts.
-2. Implement authentication and email verification.
-3. Add roles, permissions and protected admin routes.
-4. Add country, category and exam migrations and seed data.
+Never commit `.env`, credentials, API keys, payment secrets or real learner data. `.env.example` contains placeholders only.
 
-Do not add exam questions or the exam attempt engine until the foundation and authorization model are stable.
+The application is intentionally at foundation stage. Authentication UI, authorization roles, country/exam catalogue, question bank, test engine, payments and analytics are planned next.
